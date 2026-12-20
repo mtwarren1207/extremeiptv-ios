@@ -52,6 +52,14 @@ jobs:
         if: failure()
         run: grep -E "error:" -A3 build.log | head -200 || true
 
+      - name: Check the app contents
+        run: |
+          APP=build/Build/Products/Release-iphoneos/ExtremeIPTV.app
+          du -sh "$APP"
+          ls -la "$APP/Frameworks" || echo "no Frameworks folder"
+          echo "Warnings: $(grep -c 'warning:' build.log)"
+          grep 'warning:' build.log | grep '/ExtremeIPTV/' | sed 's|.*/ExtremeIPTV/|ExtremeIPTV/|' | sort -u | head -60
+
       - name: Package .ipa
         run: |
           mkdir -p Payload
