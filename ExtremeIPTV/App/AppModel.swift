@@ -1,19 +1,30 @@
 import Foundation
 import Observation
 
-/// The app's shared state: the saved logins and which one is in use.
-/// (Lists, favorites and playback are added to the app in the next steps.)
+/// The app's shared state: the saved logins, which one is in use, and its three section libraries.
 @MainActor
 @Observable
 final class AppModel {
     private(set) var accounts: [Account]
     private(set) var activeID: String?
+    /// Live TV, Movies and Series for the login in use
+    private(set) var libraries: [MediaKind: SectionLibrary] = [:]
 
     private static let activeKey = "activeAccount"
 
     init() {
         accounts = AccountStore.load()
         activeID = UserDefaults.standard.string(forKey: AppModel.activeKey)
+        rebuildLibraries()
+    }
+
+    func library(_ kind: MediaKind) -> SectionLibrary? { libraries[kind] }
+
+    private func rebuildLibraries() {
+        guard let acc = active else { libraries = [:]; return }
+        var out: [MediaKind: SectionLibrary] = [:]
+        for k in MediaKind.allCases { out[k] = SectionLibrary(kind: k, account: acc) }
+        libraries = out
     }
 
     /// The login in use. Having one means the app opens straight to the channels (auto-login).
@@ -55,12 +66,17 @@ final class AppModel {
     func signOut(_ account: Account) {
         accounts.removeAll { $0.id == account.id }
         AccountStore.save(accounts)
-        if activeID == account.id || accounts.isEmpty { setActive(accounts.first?.id) }
+        SectionPrefs.removeAll(accountID: account.id)
+        ListCache.removeAll(accountID: account.id)
+        if activeID == account.id || accounts.isEmpty || libraries.values.first?.account.id == account.id {
+            setActive(accounts.first?.id)
+        }
     }
 
     private func setActive(_ id: String?) {
         activeID = id
         UserDefaults.standard.set(id, forKey: AppModel.activeKey)
+        rebuildLibraries()
     }
 }
 

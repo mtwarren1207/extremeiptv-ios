@@ -183,6 +183,21 @@ struct XtreamClient {
         }
     }
 
+    /// All categories of a section, sorted by name
+    func categories(_ kind: MediaKind) async throws -> [Category] {
+        try await get(LossyList<Category>.self, [("action", kind.categoriesAction)]).items
+            .filter { !$0.id.isEmpty }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Everything in one category. Each item is filed under the category it was asked for
+    /// (some servers send a different or empty category_id on the item itself).
+    func items(_ kind: MediaKind, category: String) async throws -> [Item] {
+        try await get(LossyList<Item>.self, [("action", kind.itemsAction), ("category_id", category)]).items
+            .filter { !$0.id.isEmpty }
+            .map { var i = $0; i.categoryID = category; return i }
+    }
+
     /// Checks the login. Returns the account details, or throws `loginRejected`.
     func login() async throws -> UserInfo {
         let raw = try await data()

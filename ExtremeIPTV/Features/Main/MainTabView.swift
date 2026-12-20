@@ -12,13 +12,13 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $tab) {
             Tab("Live TV", systemImage: "tv", value: AppTab.live) {
-                PlaceholderTab(title: "Live TV", icon: "tv", showSettings: $showSettings)
+                SectionTab(kind: .live, showSettings: $showSettings)
             }
             Tab("Movies", systemImage: "film", value: AppTab.movies) {
-                PlaceholderTab(title: "Movies", icon: "film", showSettings: $showSettings)
+                SectionTab(kind: .movies, showSettings: $showSettings)
             }
             Tab("Series", systemImage: "play.rectangle.on.rectangle", value: AppTab.series) {
-                PlaceholderTab(title: "Series", icon: "play.rectangle.on.rectangle", showSettings: $showSettings)
+                SectionTab(kind: .series, showSettings: $showSettings)
             }
             Tab("Sports", systemImage: "sportscourt", value: AppTab.sports) {
                 PlaceholderTab(title: "Sports", icon: "sportscourt", showSettings: $showSettings)
@@ -46,19 +46,18 @@ struct SettingsToolbarButton: ToolbarContent {
     }
 }
 
-/// Stand-in for the tabs that are built in the next steps
+/// Stand-in for the Sports tab until it is built
 private struct PlaceholderTab: View {
     let title: String
     let icon: String
     @Binding var showSettings: Bool
-    @Environment(AppModel.self) private var model
 
     var body: some View {
         NavigationStack {
             ContentUnavailableView {
                 Label(title, systemImage: icon)
             } description: {
-                Text("Signed in as \(model.active?.name ?? "")\nThe lists arrive in the next step.")
+                Text("Scores and games arrive in a later step.")
             }
             .background(Color.xBackground.ignoresSafeArea())
             .navigationTitle(title)

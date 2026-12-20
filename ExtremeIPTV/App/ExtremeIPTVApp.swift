@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         CrashCatcher.install()
         MainActor.assumeIsolated { CrashCatcher.collectPrevious() }
+        Task.detached(priority: .background) { ImageLoader.shared.trim() }
         return true
     }
 

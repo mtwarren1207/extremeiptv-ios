@@ -10,12 +10,14 @@ struct SettingsView: View {
     @State private var confirmSignOut: Account?
     @State private var info: UserInfo?
     @State private var infoError: String?
+    @State private var pictureBytes: Int?
 
     var body: some View {
         NavigationStack {
             List {
                 loginsSection
                 thisLoginSection
+                listsSection
                 errorSection
                 Section("About") {
                     LabeledContent("Version", value: appVersion)
@@ -105,6 +107,41 @@ struct SettingsView: View {
         }
     }
 
+    private var listsSection: some View {
+        Section {
+            ForEach(MediaKind.allCases) { kind in
+                if let lib = model.library(kind) {
+                    NavigationLink {
+                        CategoryPickerView(library: lib)
+                    } label: {
+                        LabeledContent("\(kind.label) categories", value: "\(lib.selected.count) chosen")
+                    }
+                }
+            }
+            if let live = model.library(.live) {
+                NavigationLink {
+                    HiddenChannelsView(library: live)
+                } label: {
+                    LabeledContent("Hidden channels", value: "\(live.hidden.count)")
+                }
+            }
+            Button("Clear saved pictures") {
+                ImageLoader.shared.clearAll()
+                pictureBytes = 0
+            }
+        } header: {
+            Text("Lists")
+        } footer: {
+            if let pictureBytes {
+                Text("Saved pictures use \(ByteCountFormatter.string(fromByteCount: Int64(pictureBytes), countStyle: .file)). They download again when needed.")
+            }
+        }
+        .task {
+            let size = await Task.detached(priority: .utility) { ImageLoader.shared.diskUsage() }.value
+            pictureBytes = size
+        }
+    }
+
     private var errorSection: some View {
         Section {
             if let text = log.lastError {
@@ -140,5 +177,40 @@ struct SettingsView: View {
         } catch {
             infoError = friendlyMessage(error)
         }
+    }
+}
+
+/// Live channels you've hidden, with a way to bring them back
+struct HiddenChannelsView: View {
+    let library: SectionLibrary
+
+    var body: some View {
+        List {
+            if library.hidden.isEmpty {
+                Text("No hidden channels. Swipe left on a channel to hide it.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Section {
+                    ForEach(library.hiddenItems) { item in
+                        HStack {
+                            LiveRow(item: item, title: library.title(item))
+                            Button("Show") { library.unhide(item) }
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                } footer: {
+                    let missing = library.hidden.count - library.hiddenItems.count
+                    if missing > 0 {
+                        Text("\(missing) hidden channel(s) are in categories you no longer download.")
+                    }
+                }
+                Section {
+                    Button("Show all hidden channels") { library.unhideAll() }
+                }
+            }
+        }
+        .xScreenBackground()
+        .navigationTitle("Hidden channels")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
