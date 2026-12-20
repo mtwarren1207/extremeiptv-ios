@@ -11,8 +11,10 @@ struct MiniPlayerBar: View {
                 CachedImage(url: item.art, maxPixel: 160,
                             contentMode: item.kind == .live ? .fit : .fill,
                             placeholderIcon: item.kind.icon)
+                    .padding(item.kind == .live ? 3 : 0)
                     .frame(width: 54, height: 38)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .background(.white.opacity(0.06))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.title)
@@ -27,6 +29,7 @@ struct MiniPlayerBar: View {
                 Button { player.togglePlay() } label: {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(.title3)
+                        .contentTransition(.symbolEffect(.replace))
                         .frame(width: 40, height: 40)
                 }
                 .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
@@ -42,20 +45,23 @@ struct MiniPlayerBar: View {
             .padding(.leading, 8)
             .padding(.trailing, 4)
             .padding(.vertical, 6)
-            .background(Color.xSurface)
+            .background(.ultraThinMaterial)
+            .background(Color.xSurface.opacity(0.55))
             .overlay(alignment: .bottom) {
                 if player.duration > 0 {
                     GeometryReader { g in
-                        Rectangle()
-                            .fill(Color.xAccent)
-                            .frame(width: g.size.width * min(1, player.currentTime / player.duration), height: 2)
+                        Capsule()
+                            .fill(LinearGradient(colors: [Color.xAccent, Color.xViolet], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: g.size.width * min(1, player.currentTime / player.duration), height: 3)
+                            .shadow(color: Color.xAccent.opacity(0.7), radius: 4)
                     }
-                    .frame(height: 2)
+                    .frame(height: 3)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.xLine))
-            .contentShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.45), radius: 14, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 16))
             .onTapGesture { player.presentation = .full }
             .accessibilityAction(named: "Open player") { player.presentation = .full }
             .padding(.horizontal, 10)
