@@ -42,29 +42,38 @@ enum Orientation {
     }
 }
 
+/// Holds the engine's video view and always stretches it to its own full size.
+/// (Copying the size once is not enough: when the player first appears the size is still 0 × 0.)
+final class VideoHostView: UIView {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        for v in subviews { v.frame = bounds }
+    }
+}
+
 /// Shows an engine's video view inside SwiftUI
 struct VideoSurface: UIViewRepresentable {
     let view: UIView?
     /// Changes when the engine changes, so the new view is put in
     let id: UUID
 
-    func makeUIView(context: Context) -> UIView {
-        let c = UIView()
+    func makeUIView(context: Context) -> VideoHostView {
+        let c = VideoHostView()
         c.backgroundColor = .black
         return c
     }
 
-    func updateUIView(_ c: UIView, context: Context) {
+    func updateUIView(_ c: VideoHostView, context: Context) {
         guard let view else {
             c.subviews.forEach { $0.removeFromSuperview() }
             return
         }
         if view.superview !== c {
             c.subviews.forEach { $0.removeFromSuperview() }
-            view.frame = c.bounds
-            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.autoresizingMask = []
             c.addSubview(view)
         }
+        c.setNeedsLayout()
     }
 }
 
