@@ -2,17 +2,20 @@ import AVKit
 import SwiftUI
 import UIKit
 
-/// Browsing stays upright; the player may turn sideways
+/// The whole app turns with the phone. The player's rotate button can lock it sideways.
 @MainActor
 enum Orientation {
     private static var forcedLandscape = false
 
+    /// Called when the player opens and closes. Leaving the player undoes the rotate button's lock
+    /// (and turns back upright if that lock is what had turned the screen).
     static func allowLandscape(_ allow: Bool) {
+        let wasForced = forcedLandscape
         forcedLandscape = false
-        AppDelegate.orientationLock = allow ? .allButUpsideDown : .portrait
+        AppDelegate.orientationLock = .allButUpsideDown
         guard let scene = windowScene else { return }
         refresh(scene)
-        if !allow {
+        if !allow && wasForced {
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
         }
     }

@@ -20,8 +20,8 @@ struct ExtremeIPTVApp: App {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    /// Which ways the screen may turn. Browsing stays upright; the player allows landscape.
-    static var orientationLock: UIInterfaceOrientationMask = .portrait
+    /// Which ways the screen may turn (everything turns; the player's rotate button can lock landscape)
+    static var orientationLock: UIInterfaceOrientationMask = .allButUpsideDown
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
