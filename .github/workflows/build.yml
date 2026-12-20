@@ -17,6 +17,17 @@ jobs:
       - name: Generate the Xcode project
         run: xcodegen generate
 
+      # VLCKit is large: keep the downloaded copy between builds
+      - uses: actions/cache@v4
+        with:
+          path: |
+            Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('Podfile') }}
+
+      - name: Install VLCKit (CocoaPods)
+        run: pod install
+
       - name: Xcode version
         run: xcodebuild -version
 
@@ -25,7 +36,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project ExtremeIPTV.xcodeproj \
+            -workspace ExtremeIPTV.xcworkspace \
             -scheme ExtremeIPTV \
             -configuration Release \
             -sdk iphoneos \

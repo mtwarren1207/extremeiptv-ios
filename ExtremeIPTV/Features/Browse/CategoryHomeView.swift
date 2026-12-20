@@ -3,7 +3,7 @@ import SwiftUI
 /// The first screen of a section: Favorites, Recently watched and your categories, with search.
 struct CategoryHomeView: View {
     let library: SectionLibrary
-    let onOpen: (Item) -> Void
+    let onOpen: (Item, [Item]) -> Void
 
     @State private var query = ""
     @State private var editMode: EditMode = .inactive

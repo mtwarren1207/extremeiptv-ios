@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(ErrorLog.self) private var log
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -17,6 +18,9 @@ struct RootView: View {
             }
         }
         .animation(.default, value: model.active?.id)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { model.player.saveProgress() }
+        }
         .background(Color.xBackground.ignoresSafeArea())
         .alert("The app closed unexpectedly last time",
                isPresented: Binding(get: { log.crashToShow != nil },

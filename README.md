@@ -60,10 +60,21 @@ What that means in practice:
   If your provider offers an `https://` address, use it.
 - This setting only affects this app, not the rest of your iPhone.
 
+## Two video engines
+
+- **Apple's player (AVPlayer)** plays `.m3u8` (HLS) and `.mp4` streams. It supports Picture in Picture and AirPlay video.
+- **VLC (MobileVLCKit)** plays everything else: `.ts` live streams, `.mkv`, `.avi`, and so on.
+  It has no Picture in Picture, and AirPlay carries only the sound (use Screen Mirroring to send video).
+
+The app picks the engine automatically from the stream type. If Apple's player fails on a movie, VLC gets a try.
+VLCKit is open source (LGPL), made by the VideoLAN team. It is the only third-party code in the app and is
+downloaded by CocoaPods during the build.
+
 ## If you ever use a Mac
 
-Install Xcode and XcodeGen (`brew install xcodegen`), run `xcodegen` in this folder, and open the
-`ExtremeIPTV.xcodeproj` it creates. In the project's **Signing & Capabilities**, pick your team (your Apple ID).
+Install Xcode, XcodeGen and CocoaPods (`brew install xcodegen cocoapods`), then in this folder run
+`xcodegen` and `pod install`, and open **ExtremeIPTV.xcworkspace**. In the project's
+**Signing & Capabilities**, pick your team (your Apple ID).
 
 ## Project layout
 

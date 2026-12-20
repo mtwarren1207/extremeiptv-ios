@@ -251,6 +251,13 @@ final class SectionLibrary {
     // MARK: Favorites
 
     func isFavorite(_ i: Item) -> Bool { favorites.contains(i.id) }
+    func isFavorite(id: String) -> Bool { favorites.contains(id) }
+
+    func addFavorite(id: String) {
+        guard !favorites.contains(id) else { return }
+        favorites.append(id)
+        prefs.favorites = favorites
+    }
 
     func toggleFavorite(_ i: Item) {
         if let k = favorites.firstIndex(of: i.id) { favorites.remove(at: k) } else { favorites.append(i.id) }

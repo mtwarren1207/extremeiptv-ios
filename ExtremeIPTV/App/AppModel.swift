@@ -9,6 +9,8 @@ final class AppModel {
     private(set) var activeID: String?
     /// Live TV, Movies and Series for the login in use
     private(set) var libraries: [MediaKind: SectionLibrary] = [:]
+    /// The one player of the app
+    let player = PlayerController()
 
     private static let activeKey = "activeAccount"
 
@@ -16,6 +18,8 @@ final class AppModel {
         accounts = AccountStore.load()
         activeID = UserDefaults.standard.string(forKey: AppModel.activeKey)
         rebuildLibraries()
+        player.library = { [weak self] kind in self?.libraries[kind] }
+        player.setAccount(active)
     }
 
     func library(_ kind: MediaKind) -> SectionLibrary? { libraries[kind] }
@@ -77,6 +81,7 @@ final class AppModel {
         activeID = id
         UserDefaults.standard.set(id, forKey: AppModel.activeKey)
         rebuildLibraries()
+        player.setAccount(active)
     }
 }
 

@@ -37,13 +37,27 @@ struct SectionTab: View {
                isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK") { notice = nil }
         } message: {
-            Text(kind == .live
-                 ? "Playing channels is the next step."
-                 : "Descriptions and playback are the next steps.")
+            Text("Series episodes arrive with the descriptions in the next build.")
         }
     }
 
-    private func open(_ item: Item) {
-        notice = item
+    /// Tapping a channel plays it (the list it came from is used for next / previous channel).
+    /// Tapping a movie plays it (asking to resume if you were partway through).
+    private func open(_ item: Item, _ list: [Item]) {
+        guard let library = model.library(kind) else { return }
+        func playItem(_ i: Item) -> PlayItem {
+            PlayItem(kind: kind, id: i.id, title: library.title(i),
+                     subtitle: library.categoryName(id: i.categoryID),
+                     art: i.artURL, ext: i.ext)
+        }
+        switch kind {
+        case .live:
+            let queue = list.map(playItem)
+            model.player.open(playItem(item), queue: queue)
+        case .movies:
+            model.player.open(playItem(item))
+        case .series:
+            notice = item
+        }
     }
 }

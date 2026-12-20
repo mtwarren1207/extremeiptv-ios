@@ -198,6 +198,21 @@ struct XtreamClient {
             .map { var i = $0; i.categoryID = category; return i }
     }
 
+    /// Address of a stream: live/user/pass/id.ext, movie/user/pass/id.ext or series/user/pass/episodeId.ext
+    func streamURL(kind: MediaKind, id: String, ext: String) -> URL? {
+        let folder: String
+        switch kind {
+        case .live: folder = "live"
+        case .movies: folder = "movie"
+        case .series: folder = "series"
+        }
+        var allowed = CharacterSet.urlPathAllowed
+        allowed.remove(charactersIn: "/?#")
+        guard let u = username.addingPercentEncoding(withAllowedCharacters: allowed),
+              let p = password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+        return URL(string: base + "\(folder)/\(u)/\(p)/\(id).\(ext)")
+    }
+
     /// Checks the login. Returns the account details, or throws `loginRejected`.
     func login() async throws -> UserInfo {
         let raw = try await data()

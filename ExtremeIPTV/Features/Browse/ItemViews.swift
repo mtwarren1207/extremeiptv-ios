@@ -4,7 +4,7 @@ import SwiftUI
 struct ItemListView: View {
     let library: SectionLibrary
     let source: ListSource
-    let onOpen: (Item) -> Void
+    let onOpen: (Item, [Item]) -> Void
 
     @State private var reordering = false
 
@@ -70,7 +70,7 @@ struct ItemListView: View {
 struct SearchResultsView: View {
     let library: SectionLibrary
     let query: String
-    let onOpen: (Item) -> Void
+    let onOpen: (Item, [Item]) -> Void
 
     @State private var results: [Item] = []
     @State private var searching = true
@@ -110,12 +110,13 @@ struct SearchResultsView: View {
 /// Shows items as a compact list (Live TV) or a poster grid (Movies, Series), with the
 /// favorite / rename / hide actions on swipe and touch-and-hold.
 struct ItemCollectionView: View {
+    @Environment(AppModel.self) private var model
     let library: SectionLibrary
     let items: [Item]
     var source: ListSource?
     var showCategory = false
     var reordering = false
-    let onOpen: (Item) -> Void
+    let onOpen: (Item, [Item]) -> Void
 
     @State private var renaming: Item?
     @State private var renameText = ""
@@ -146,7 +147,7 @@ struct ItemCollectionView: View {
     private var list: some View {
         List {
             ForEach(items) { item in
-                Button { onOpen(item) } label: { row(item) }
+                Button { onOpen(item, items) } label: { row(item) }
                     .foregroundStyle(.primary)
                     .swipeActions(edge: .leading) {
                         Button { library.toggleFavorite(item) } label: {
@@ -179,7 +180,7 @@ struct ItemCollectionView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 105, maximum: 170), spacing: 12)], spacing: 18) {
                 ForEach(items) { item in
-                    Button { onOpen(item) } label: {
+                    Button { onOpen(item, items) } label: {
                         PosterCell(item: item, title: library.title(item), isFavorite: library.isFavorite(item))
                     }
                     .buttonStyle(.plain)
@@ -198,7 +199,8 @@ struct ItemCollectionView: View {
             LiveRow(item: item,
                     title: library.title(item),
                     subtitle: showCategory ? library.categoryName(id: item.categoryID) : nil,
-                    isFavorite: library.isFavorite(item))
+                    isFavorite: library.isFavorite(item),
+                    noSignal: model.player.isDead(item.id))
         } else {
             PosterRow(item: item, title: library.title(item),
                       subtitle: showCategory ? library.categoryName(id: item.categoryID) : nil,
@@ -253,6 +255,7 @@ struct LiveRow: View {
     let title: String
     var subtitle: String?
     var isFavorite = false
+    var noSignal = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -270,6 +273,11 @@ struct LiveRow: View {
                 }
             }
             Spacer(minLength: 4)
+            if noSignal {
+                Text("NO SIGNAL")
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color.xWarning)
+            }
             if isFavorite {
                 Image(systemName: "star.fill")
                     .font(.caption)
