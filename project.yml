@@ -1,0 +1,53 @@
+# Project definition for XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# The .xcodeproj is generated from this file (on GitHub's build machine, or with `xcodegen` on a Mac),
+# so it is not stored in the repo. XcodeGen is only a build tool: nothing from it goes into the app.
+name: ExtremeIPTV
+options:
+  bundleIdPrefix: com.micah
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ExtremeIPTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: ExtremeIPTV
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: Extreme IPTV
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Keeps sound playing when the app is in the background or the screen is locked (also needed for Picture in Picture)
+        UIBackgroundModes:
+          - audio
+        # Most IPTV servers use plain http:// (not https). iOS blocks plain http by default ("App Transport Security").
+        # Because the server address is typed in by you, it cannot be listed here in advance, so plain http is
+        # allowed for every address. See README.md for what this means.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.micah.extremeiptv
+        PRODUCT_NAME: ExtremeIPTV
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES

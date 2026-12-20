@@ -1,0 +1,52 @@
+name: Build iPhone app
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # Unsigned build for a real iPhone. Sideloadly signs it with your Apple ID when it installs it.
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ExtremeIPTV.xcodeproj \
+            -scheme ExtremeIPTV \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/ExtremeIPTV.app
+
+      - name: Show errors
+        if: failure()
+        run: grep -E "error:" -A3 build.log | head -200 || true
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ExtremeIPTV.app Payload/
+          zip -qry ExtremeIPTV.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExtremeIPTV-ipa
+          path: ExtremeIPTV.ipa
+          retention-days: 30

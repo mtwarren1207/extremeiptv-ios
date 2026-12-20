@@ -1,0 +1,74 @@
+# Extreme IPTV for iPhone
+
+The iPhone version of Extreme IPTV, a personal player for an Xtream Codes IPTV subscription.
+It is written in SwiftUI. The Android / Fire TV app (`extremeiptv` repo) is the reference for how everything behaves.
+
+Nothing is hard-coded: you type your server, username and password into the app, and they are stored
+only on your iPhone, in the Keychain.
+
+## How it gets built
+
+You don't need a Mac. Every time code is pushed to this repo, GitHub builds the app on one of its Macs
+(see `.github/workflows/build.yml`):
+
+1. Open the repo on GitHub → **Actions** tab → the newest **Build iPhone app** run.
+2. A green check means it built. Scroll down to **Artifacts** and download **ExtremeIPTV-ipa**.
+3. Unzip it. Inside is `ExtremeIPTV.ipa`, the app file.
+
+The build is *unsigned*. Sideloadly signs it with your Apple ID when it installs it.
+
+## Installing on your iPhone from Windows (Sideloadly)
+
+One-time setup:
+
+1. Install **iTunes** and **iCloud** from Apple's website (the versions from apple.com, *not* the Microsoft Store ones).
+   Sideloadly needs their drivers to talk to the iPhone.
+2. Install **Sideloadly** from https://sideloadly.io
+3. Connect the iPhone with a USB cable, unlock it and tap **Trust** when it asks about this computer.
+
+Each install:
+
+1. Open Sideloadly. Your iPhone should appear at the top.
+2. Drag `ExtremeIPTV.ipa` onto the Sideloadly window.
+3. Type your Apple ID email and click **Start**. Enter your Apple ID password and the 6-digit code when asked.
+4. The first time only, on the iPhone:
+   - **Settings → Privacy & Security → Developer Mode → On**, then let it restart and confirm.
+   - **Settings → General → VPN & Device Management** → tap your Apple ID → **Trust**.
+5. Open Extreme IPTV.
+
+### Free Apple ID vs paid developer account
+
+- **Free Apple ID:** the app stops opening after **7 days**. Run Sideloadly again with the same .ipa to renew it.
+  Your logins and settings are kept. (Sideloadly can also do this automatically over Wi-Fi. See its "Auto refresh" option.)
+- **Paid Apple Developer Program ($99/year):** the app lasts a year between re-installs.
+
+Installing a newer build works the same way and keeps your data.
+
+## Plain http servers (App Transport Security)
+
+By default iOS only lets apps connect to `https://` addresses. This is called App Transport Security (ATS).
+Most IPTV providers use plain `http://` for both their API and their streams, so the app would not be able
+to reach them.
+
+The app sets `NSAllowsArbitraryLoads` (in `project.yml`), which turns that block off for every address.
+It has to cover every address because the server is something you type in, so it can't be listed ahead of time.
+
+What that means in practice:
+- The app can talk to your provider over `http://`, like the Android app does.
+- Anything sent over plain http is unencrypted, including your IPTV username and password, which are part of
+  every Xtream request and stream address. That's true on Android too. It's how the Xtream system works.
+  If your provider offers an `https://` address, use it.
+- This setting only affects this app, not the rest of your iPhone.
+
+## If you ever use a Mac
+
+Install Xcode and XcodeGen (`brew install xcodegen`), run `xcodegen` in this folder, and open the
+`ExtremeIPTV.xcodeproj` it creates. In the project's **Signing & Capabilities**, pick your team (your Apple ID).
+
+## Project layout
+
+- `project.yml`: project settings (bundle id, iOS version, Info.plist values)
+- `ExtremeIPTV/App`: app start-up and shared state
+- `ExtremeIPTV/Core`: the Xtream API client, Keychain, error/crash log
+- `ExtremeIPTV/Features`: the screens
+- `ExtremeIPTV/UI`: colors and shared view helpers
