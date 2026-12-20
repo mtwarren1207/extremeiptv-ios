@@ -67,6 +67,9 @@ final class PlayerController {
     var favAsk: PlayItem?
     private(set) var nextUp: PlayItem?
     private(set) var nextUpSeconds = 0
+    /// Live TV: the program on now, from the guide (checked every minute)
+    private(set) var nowShowing: String?
+    @ObservationIgnored private var guideCheckedAt = Date.distantPast
 
     /// Looks up a section library (set by AppModel) for favorites and recently watched
     @ObservationIgnored var library: ((MediaKind) -> SectionLibrary?)?
@@ -166,7 +169,10 @@ final class PlayerController {
         }
         start(ext: ext, at: startAt)
 
+        nowShowing = nil
+        guideCheckedAt = .distantPast
         if item.kind == .live {
+            checkGuide()
             noteWatch(item)
         } else {
             library?(item.kind)?.addRecent(item.parentID ?? item.id)
@@ -480,6 +486,21 @@ final class PlayerController {
         tickCount += 1
         if tickCount % 4 == 0 { watchdog(item) }                          // every 2 s
         if tickCount % 10 == 0 { saveProgress(); NowPlaying.update(self) } // every 5 s
+        if item.kind == .live, Date().timeIntervalSince(guideCheckedAt) > 60 { checkGuide() }
+    }
+
+    /// Looks up what's on the live channel right now (the guide is cached for 5 minutes)
+    private func checkGuide() {
+        guard let item, item.kind == .live, let account else { return }
+        guideCheckedAt = Date()
+        let id = item.id
+        Task { [weak self] in
+            let list = (try? await Details.guide(account, streamID: id)) ?? []
+            let now = Date()
+            let title = list.first { $0.start <= now && now < $0.end }?.title.nilIfEmpty
+            guard let self, self.item?.id == id else { return }
+            if self.nowShowing != title { self.nowShowing = title }
+        }
     }
 
     /// Live channels: if the picture hasn't moved for 60 s, reload it. Any movement resets the retry count.

@@ -11,6 +11,8 @@ final class AppModel {
     private(set) var libraries: [MediaKind: SectionLibrary] = [:]
     /// The one player of the app
     let player = PlayerController()
+    /// The Sports tab (scores, My Teams, score alerts)
+    let sports = SportsModel()
 
     private static let activeKey = "activeAccount"
 
@@ -20,6 +22,13 @@ final class AppModel {
         rebuildLibraries()
         player.library = { [weak self] kind in self?.libraries[kind] }
         player.setAccount(active)
+        sports.liveLibrary = { [weak self] in self?.libraries[.live] }
+        sports.playingChannel = { [weak self] in
+            guard let item = self?.player.item, item.kind == .live else { return nil }
+            return item.id
+        }
+        sports.isDead = { [weak self] id in self?.player.isDead(id) ?? false }
+        sports.startScoreWatch()
     }
 
     func library(_ kind: MediaKind) -> SectionLibrary? { libraries[kind] }

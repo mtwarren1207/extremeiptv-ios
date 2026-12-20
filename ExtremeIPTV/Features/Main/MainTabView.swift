@@ -26,11 +26,13 @@ struct MainTabView: View {
                     .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerBar() }
             }
             Tab("Sports", systemImage: "sportscourt", value: AppTab.sports) {
-                PlaceholderTab(title: "Sports", icon: "sportscourt", showSettings: $showSettings)
+                SportsTab(showSettings: $showSettings)
                     .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerBar() }
             }
         }
         .animation(.easeInOut(duration: 0.25), value: player.presentation)
+        .overlay(alignment: .top) { ScoreBanner() }
+        .animation(.spring(duration: 0.35), value: model.sports.alert)
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -77,26 +79,6 @@ struct SettingsToolbarButton: ToolbarContent {
                 Image(systemName: "gearshape")
             }
             .accessibilityLabel("Settings")
-        }
-    }
-}
-
-/// Stand-in for the Sports tab until it is built
-private struct PlaceholderTab: View {
-    let title: String
-    let icon: String
-    @Binding var showSettings: Bool
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView {
-                Label(title, systemImage: icon)
-            } description: {
-                Text("Scores and games arrive in a later step.")
-            }
-            .background(Color.xBackground.ignoresSafeArea())
-            .navigationTitle(title)
-            .toolbar { SettingsToolbarButton(showSettings: $showSettings) }
         }
     }
 }

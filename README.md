@@ -81,6 +81,7 @@ Install Xcode, XcodeGen and CocoaPods (`brew install xcodegen cocoapods`), then 
 - `project.yml`: project settings (bundle id, iOS version, Info.plist values)
 - `ExtremeIPTV/App`: app start-up and shared state
 - `ExtremeIPTV/Core`: the Xtream API client, Keychain, descriptions and guide (with their cache), error/crash log
+- `ExtremeIPTV/Sports`: ESPN scores, My Teams, score alerts and matching games to your channels
 - `ExtremeIPTV/Playback`: the player, its two engines, resume spots and watched marks
 - `ExtremeIPTV/Features`: the screens (login, lists, descriptions, player, settings)
 - `ExtremeIPTV/UI`: colors and shared view helpers
@@ -91,3 +92,12 @@ Movie and series descriptions are only downloaded when you open one. They are
 kept on the phone (movies 7 days, series 6 hours so new episodes appear), and an
 older copy is shown if the server can't be reached. The Live TV guide is kept for
 5 minutes. Settings → "Clear saved pictures and descriptions" empties both.
+
+## Sports
+
+Scores come from ESPN's free public scoreboard (site.api.espn.com); no account
+is needed. Tapping a game lists your Live TV channels that carry its network
+(favorites first). Press and hold a game to pin a team: pinned teams show under
+My Teams, and while the app is open you get a banner when they score (not for
+the game you're watching). The ESPN Shows tab checks your channel guide to see
+which shows are on right now.

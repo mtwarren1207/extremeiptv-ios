@@ -73,7 +73,7 @@ struct MiniPlayerBar: View {
         } else if player.isBuffering {
             Text("Loading…").foregroundStyle(.secondary)
         } else {
-            Text(item.subtitle ?? item.kind.label).foregroundStyle(.secondary)
+            Text(player.nowShowing.map { "Now: \($0)" } ?? item.subtitle ?? item.kind.label).foregroundStyle(.secondary)
         }
     }
 }

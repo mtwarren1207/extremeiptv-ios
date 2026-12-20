@@ -81,6 +81,8 @@ struct FullPlayerView: View {
             Orientation.allowLandscape(false)
         }
         .sheet(isPresented: $showInfo) { PlayerInfoSheet() }
+        .overlay(alignment: .top) { ScoreBanner() }
+        .animation(.spring(duration: 0.35), value: model.sports.alert)
     }
 
     // MARK: Gestures
@@ -181,7 +183,7 @@ struct FullPlayerView: View {
                 Text(player.item?.title ?? "")
                     .font(.headline)
                     .lineLimit(1)
-                if let s = player.item?.subtitle {
+                if let s = player.nowShowing.map({ "Now: \($0)" }) ?? player.item?.subtitle {
                     Text(s)
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.7))
