@@ -125,8 +125,7 @@ final class VLCEngine: NSObject, PlaybackEngine, VLCMediaPlayerDelegate {
     }
 
     var currentTime: Double {
-        guard let t = player.time else { return 0 }
-        return max(0, Double(t.intValue) / 1000)
+        max(0, Double(player.time.intValue) / 1000)
     }
 
     var duration: Double {
