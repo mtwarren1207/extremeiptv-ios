@@ -120,6 +120,7 @@ struct ItemCollectionView: View {
 
     @State private var renaming: Item?
     @State private var renameText = ""
+    @State private var guideFor: Item?
 
     var body: some View {
         Group {
@@ -128,6 +129,9 @@ struct ItemCollectionView: View {
             } else {
                 list
             }
+        }
+        .sheet(item: $guideFor) { item in
+            GuideSheet(account: library.account, item: item, title: library.title(item))
         }
         .alert("Rename",
                isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -181,7 +185,8 @@ struct ItemCollectionView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 105, maximum: 170), spacing: 12)], spacing: 18) {
                 ForEach(items) { item in
                     Button { onOpen(item, items) } label: {
-                        PosterCell(item: item, title: library.title(item), isFavorite: library.isFavorite(item))
+                        PosterCell(item: item, title: library.title(item), isFavorite: library.isFavorite(item),
+                                   watched: library.kind == .movies && model.player.isWatched(.movies, item.id))
                     }
                     .buttonStyle(.plain)
                     .contextMenu { menu(item) }
@@ -236,6 +241,9 @@ struct ItemCollectionView: View {
             }
         }
         if library.kind == .live {
+            Button { guideFor = item } label: {
+                Label("Program guide", systemImage: "list.bullet.rectangle")
+            }
             Button(role: .destructive) { library.hide(item) } label: {
                 Label("Hide this channel", systemImage: "eye.slash")
             }
@@ -322,6 +330,7 @@ struct PosterCell: View {
     let item: Item
     let title: String
     var isFavorite = false
+    var watched = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -346,6 +355,14 @@ struct PosterCell: View {
                             .padding(5)
                             .background(.black.opacity(0.55), in: Circle())
                             .padding(5)
+                    }
+                }
+                .overlay(alignment: .topLeading) {
+                    if watched {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.white, Color.xWatched)
+                            .padding(6)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 10))

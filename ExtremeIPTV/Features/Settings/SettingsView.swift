@@ -125,8 +125,9 @@ struct SettingsView: View {
                     LabeledContent("Hidden channels", value: "\(live.hidden.count)")
                 }
             }
-            Button("Clear saved pictures") {
+            Button("Clear saved pictures and descriptions") {
                 ImageLoader.shared.clearAll()
+                Task { await DetailsCache.shared.clear() }
                 pictureBytes = 0
             }
         } header: {

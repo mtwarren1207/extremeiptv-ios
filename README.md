@@ -80,6 +80,14 @@ Install Xcode, XcodeGen and CocoaPods (`brew install xcodegen cocoapods`), then 
 
 - `project.yml`: project settings (bundle id, iOS version, Info.plist values)
 - `ExtremeIPTV/App`: app start-up and shared state
-- `ExtremeIPTV/Core`: the Xtream API client, Keychain, error/crash log
-- `ExtremeIPTV/Features`: the screens
+- `ExtremeIPTV/Core`: the Xtream API client, Keychain, descriptions and guide (with their cache), error/crash log
+- `ExtremeIPTV/Playback`: the player, its two engines, resume spots and watched marks
+- `ExtremeIPTV/Features`: the screens (login, lists, descriptions, player, settings)
 - `ExtremeIPTV/UI`: colors and shared view helpers
+
+## Descriptions and the TV guide
+
+Movie and series descriptions are only downloaded when you open one. They are
+kept on the phone (movies 7 days, series 6 hours so new episodes appear), and an
+older copy is shown if the server can't be reached. The Live TV guide is kept for
+5 minutes. Settings → "Clear saved pictures and descriptions" empties both.

@@ -12,6 +12,8 @@ struct PlayItem: Identifiable, Equatable {
     var ext: String? = nil       // container extension for movies / episodes
     /// For an episode: the series it belongs to (that's what goes in Recently watched)
     var parentID: String? = nil
+    /// The description shown in the player's info sheet (episodes and movies)
+    var plot: String? = nil
 
     var progressKey: String { "\(kind.rawValue):\(id)" }
 }
@@ -116,6 +118,19 @@ final class PlayerController {
             return
         }
         play(item, queue: queue)
+    }
+
+    /// "Start over" from a description page: forget the resume spot and play from the start
+    func startOver(_ item: PlayItem, queue: [PlayItem] = []) {
+        prefs?.setResume(item.progressKey, 0)
+        changeTick += 1
+        play(item, queue: queue)
+    }
+
+    /// "Resume" from a description page (backs up 5 seconds, like the dialog)
+    func resume(_ item: PlayItem, queue: [PlayItem] = []) {
+        let pos = prefs?.resume(item.progressKey) ?? 0
+        play(item, queue: queue, startAt: pos >= minResume ? max(0, pos - 5) : 0)
     }
 
     func answerResume(_ ask: ResumeAsk, resume: Bool) {

@@ -11,6 +11,7 @@ struct FullPlayerView: View {
     @State private var scrubTime: Double = 0
     @State private var dragOffset: CGFloat = 0
     @State private var seekFlash: String?
+    @State private var showInfo = false
 
     private var player: PlayerController { model.player }
     private var isLive: Bool { player.item?.kind == .live }
@@ -79,6 +80,7 @@ struct FullPlayerView: View {
         .onDisappear {
             Orientation.allowLandscape(false)
         }
+        .sheet(isPresented: $showInfo) { PlayerInfoSheet() }
     }
 
     // MARK: Gestures
@@ -187,6 +189,13 @@ struct FullPlayerView: View {
                 }
             }
             Spacer()
+
+            Button { showInfo = true } label: {
+                Image(systemName: "info.circle")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(isLive ? "Program guide" : "Description")
 
             AirPlayButton()
                 .frame(width: 44, height: 44)
