@@ -12,7 +12,7 @@ import UIKit
 @Observable
 final class LiveGames {
     static let shared = LiveGames()
-    static let refreshTaskID = "com.micah.extremeiptv.scores"
+    nonisolated static let refreshTaskID = "com.micah.extremeiptv.scores"
 
     /// "league:gameID" of every game on the Lock Screen
     private(set) var followed: Set<String> = []
