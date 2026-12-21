@@ -13,6 +13,10 @@ final class AppModel {
     let player = PlayerController()
     /// The Sports tab (scores, My Teams, score alerts)
     let sports = SportsModel()
+    /// A game opened from its Live Activity that none of your channels carry (shows its channel list)
+    var noChannelGame: SportGame?
+    /// A problem opening a game from its Live Activity
+    var linkMessage: String?
 
     private static let activeKey = "activeAccount"
 

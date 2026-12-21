@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         CrashCatcher.install()
         MainActor.assumeIsolated { CrashCatcher.collectPrevious() }
         Task.detached(priority: .background) { ImageLoader.shared.trim() }
+        LiveGames.registerBackgroundRefresh()   // must happen before launch finishes
         // Video app: sound plays with the silent switch on, and keeps going in the background
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, policy: .longFormVideo)
         return true

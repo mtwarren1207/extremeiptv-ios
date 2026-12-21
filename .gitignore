@@ -4,6 +4,8 @@
 Pods/
 Podfile.lock
 Support/Info.plist
+Support/Widgets-Info.plist
+Support/*.entitlements
 
 # Build output
 build/

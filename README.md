@@ -81,6 +81,7 @@ Install Xcode, XcodeGen and CocoaPods (`brew install xcodegen cocoapods`), then 
 - `project.yml`: project settings (bundle id, iOS version, Info.plist values)
 - `ExtremeIPTV/App`: app start-up and shared state
 - `ExtremeIPTV/Core`: the Xtream API client, Keychain, descriptions and guide (with their cache), error/crash log
+- `Widgets` and `Shared`: the Lock Screen / Dynamic Island live score
 - `ExtremeIPTV/Sports`: ESPN scores, My Teams, score alerts and matching games to your channels
 - `ExtremeIPTV/Playback`: the player, its two engines, resume spots and watched marks
 - `ExtremeIPTV/Features`: the screens (login, lists, descriptions, player, settings)
@@ -101,3 +102,23 @@ is needed. Tapping a game lists your Live TV channels that carry its network
 My Teams, and while the app is open you get a banner when they score (not for
 the game you're watching). The ESPN Shows tab checks your channel guide to see
 which shows are on right now.
+
+## Live scores on the Lock Screen (Live Activities)
+
+A game can show its live score on the Lock Screen and in the Dynamic Island.
+Tapping it opens the app and plays the best matching channel.
+
+- Pinned teams' games start one by themselves when they go live (while the app is open).
+- Any game: press and hold it in Sports → **Follow on Lock Screen** (or the Follow button in its channel list).
+- The final score stays 10 minutes, then goes away.
+
+There's no server sending updates, so the score updates while the app is open or
+playing video (also in the background), and now and then when iOS lets the app wake
+up in the background (keep **Background App Refresh** on for the app in iPhone
+Settings). If the score hasn't updated for a while, the activity shows when it last did.
+
+Team logos are shared with the Lock Screen through an App Group
+(`group.com.micah.extremeiptv`). If your signing setup doesn't create it, the
+activity shows colored team badges instead. The Live Activity is a small add-on
+(a widget extension, `Widgets/`) with its own bundle id `com.micah.extremeiptv.widgets`;
+with a free Apple ID it uses one more of your App IDs.

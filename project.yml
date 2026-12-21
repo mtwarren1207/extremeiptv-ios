@@ -18,6 +18,9 @@ targets:
     platform: iOS
     sources:
       - path: ExtremeIPTV
+      - path: Shared
+    dependencies:
+      - target: ExtremeIPTVWidgets
     info:
       path: Support/Info.plist
       properties:
@@ -35,13 +38,30 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         # Keeps sound playing when the app is in the background or the screen is locked (also needed for Picture in Picture)
+        # "fetch" lets iOS wake the app now and then to refresh Live Activity scores
         UIBackgroundModes:
           - audio
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.micah.extremeiptv.scores
+        # Live scores on the Lock Screen and in the Dynamic Island
+        NSSupportsLiveActivities: true
+        # Tapping a Live Activity opens extremeiptv://game?... to play that game
+        CFBundleURLTypes:
+          - CFBundleURLName: com.micah.extremeiptv
+            CFBundleURLSchemes:
+              - extremeiptv
         # Most IPTV servers use plain http:// (not https). iOS blocks plain http by default ("App Transport Security").
         # Because the server address is typed in by you, it cannot be listed here in advance, so plain http is
         # allowed for every address. See README.md for what this means.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+    # Shared folder with the widget, used only for team logos
+    entitlements:
+      path: Support/ExtremeIPTV.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.micah.extremeiptv
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.micah.extremeiptv
@@ -52,3 +72,31 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: NO   # CocoaPods' copy step needs this
         ENABLE_PREVIEWS: YES
+
+  # The Live Activity (Lock Screen and Dynamic Island score). It's a small add-on inside the app.
+  ExtremeIPTVWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Shared
+    info:
+      path: Support/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: Extreme IPTV Scores
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Support/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.micah.extremeiptv
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.micah.extremeiptv.widgets
+        PRODUCT_NAME: ExtremeIPTVWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES

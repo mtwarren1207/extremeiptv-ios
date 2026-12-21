@@ -125,6 +125,7 @@ final class SportsModel {
                 }
                 for try await list in group2 { all += list }
             }
+            await LiveGames.shared.update(with: all)
             guard loadedKey == key else { return }
             games = sorted(tab == .myTeams ? all.filter(involvesPinned) : all)
             error = nil
@@ -271,8 +272,9 @@ final class SportsModel {
 
     // MARK: Score alerts (only for pinned teams, only while the app is open)
 
+    /// Checks pinned teams' scores (alerts, automatic Live Activities) and followed games, every 30 s while the app runs
     func startScoreWatch() {
-        guard scoreWatch == nil, !pins.isEmpty else { return }
+        guard scoreWatch == nil, !pins.isEmpty || !LiveGames.shared.isEmpty else { return }
         scoreWatch = Task { [weak self] in
             try? await Task.sleep(for: .seconds(15))
             while !Task.isCancelled {
@@ -288,10 +290,13 @@ final class SportsModel {
     }
 
     private func checkScores() async {
-        let keys = Set(pins.map { String($0.split(separator: ":").first ?? "") })
+        let live = LiveGames.shared
+        let keys = Set(pins.map { String($0.split(separator: ":").first ?? "") }).union(live.followedLeagues)
         guard !keys.isEmpty else { return }
         for l in SportLeague.all where keys.contains(l.key) {
             guard let list = try? await SportsAPI.games(l, dayOffset: 0) else { continue }
+            live.autoStart(list, pinned: involvesPinned)
+            await live.update(with: list)
             let playing = playingChannel()
             for g in list {
                 let watched = playing.map { id in watchOptions(g).contains { $0.1.id == id } } ?? false

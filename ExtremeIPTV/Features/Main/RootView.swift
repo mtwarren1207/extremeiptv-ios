@@ -20,7 +20,19 @@ struct RootView: View {
         .animation(.default, value: model.active?.id)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { model.player.saveProgress() }
+            switch phase {
+            case .background:
+                LiveGames.shared.scheduleBackgroundRefresh()
+            case .active:
+                // catch up the Lock Screen scores and start pinned teams' live games
+                LiveGames.shared.reload()
+                Task { await LiveGames.shared.refreshAll() }
+                model.sports.startScoreWatch()
+            default:
+                break
+            }
         }
+        .onOpenURL { url in model.openLink(url) }
         .background(Color.xBackground.ignoresSafeArea())
         .alert("The app closed unexpectedly last time",
                isPresented: Binding(get: { log.crashToShow != nil },

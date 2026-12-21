@@ -60,6 +60,18 @@ jobs:
           echo "Warnings: $(grep -c 'warning:' build.log)"
           grep 'warning:' build.log | grep '/ExtremeIPTV/' | sed 's|.*/ExtremeIPTV/|ExtremeIPTV/|' | sort -u | head -60
 
+      # The build above is unsigned, which leaves out the App Group (the folder the app shares with the
+      # Lock Screen widget for team logos). A throwaway "ad-hoc" signature puts it in, so Sideloadly
+      # sees it and keeps it when it signs the app with your Apple ID.
+      - name: Add the App Group to the app
+        run: |
+          APP=build/Build/Products/Release-iphoneos/ExtremeIPTV.app
+          for f in "$APP"/Frameworks/*; do codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements Support/Widgets.entitlements "$APP/PlugIns/ExtremeIPTVWidgets.appex"
+          codesign -f -s - --entitlements Support/ExtremeIPTV.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -A2 application-groups || true
+          ls "$APP/PlugIns"
+
       - name: Package .ipa
         run: |
           mkdir -p Payload

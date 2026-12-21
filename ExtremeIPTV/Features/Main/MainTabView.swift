@@ -36,6 +36,17 @@ struct MainTabView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        // A game opened from the Lock Screen that none of your channels carry
+        .sheet(item: Binding(get: { model.noChannelGame }, set: { model.noChannelGame = $0 })) { g in
+            WatchSheet(title: g.title, subtitle: g.statusText, options: [],
+                       emptyMessage: model.sports.emptyWatchMessage(g), game: g)
+        }
+        .alert("Couldn't open the game",
+               isPresented: Binding(get: { model.linkMessage != nil }, set: { if !$0 { model.linkMessage = nil } })) {
+            Button("OK") { model.linkMessage = nil }
+        } message: {
+            Text(model.linkMessage ?? "")
+        }
         .fullScreenCover(isPresented: Binding(get: { player.presentation == .full },
                                               set: { if !$0 && player.presentation == .full { player.minimize() } })) {
             FullPlayerView()

@@ -44,7 +44,14 @@ struct SportsTab: View {
                 WatchSheet(title: g.title,
                            subtitle: g.statusText + (g.networks.isEmpty ? "" : "  ·  " + g.networks.joined(separator: ", ")),
                            options: sports.watchOptions(g),
-                           emptyMessage: sports.emptyWatchMessage(g))
+                           emptyMessage: sports.emptyWatchMessage(g),
+                           game: g)
+            }
+            .alert("Live Activity", isPresented: Binding(get: { LiveGames.shared.lastError != nil },
+                                                         set: { if !$0 { LiveGames.shared.clearError() } })) {
+                Button("OK") { LiveGames.shared.clearError() }
+            } message: {
+                Text(LiveGames.shared.lastError ?? "")
             }
             .sheet(item: $watchShow) { sh in
                 WatchSheet(title: sh.name, subtitle: sh.blurb, options: sports.showOptions(sh),
@@ -203,6 +210,15 @@ struct SportsTab: View {
     @ViewBuilder
     private func pinMenu(_ g: SportGame) -> some View {
         Button { watchGame = g } label: { Label("Watch", systemImage: "play.tv") }
+        if g.state != "post" {
+            Button { LiveGames.shared.toggle(g); sports.startScoreWatch() } label: {
+                if LiveGames.shared.isFollowing(g) {
+                    Label("Stop following on Lock Screen", systemImage: "rectangle.badge.xmark")
+                } else {
+                    Label("Follow on Lock Screen", systemImage: "platter.filled.bottom.iphone")
+                }
+            }
+        }
         ForEach([g.away, g.home], id: \.abbr) { t in
             Button { sports.togglePin(g, t) } label: {
                 if sports.isPinned(g, t) {
@@ -306,6 +322,12 @@ struct GameCard: View {
                     .lineLimit(1)
                 if sports.involvesPinned(g) {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(Color.xGold)
+                }
+                if LiveGames.shared.isFollowing(g) {
+                    Image(systemName: "platter.filled.bottom.iphone")
+                        .font(.caption2)
+                        .foregroundStyle(Color.xAccent)
+                        .accessibilityLabel("On Lock Screen")
                 }
                 Spacer(minLength: 4)
                 ForEach(g.networks.prefix(2), id: \.self) { n in
@@ -442,6 +464,8 @@ struct WatchSheet: View {
     let subtitle: String
     let options: [(String, Item)]
     let emptyMessage: String
+    /// For a game: adds the Lock Screen follow button
+    var game: SportGame? = nil
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -483,6 +507,20 @@ struct WatchSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                if let game, game.state != "post" {
+                    ToolbarItem(placement: .primaryAction) {
+                        let following = LiveGames.shared.isFollowing(game)
+                        Button {
+                            LiveGames.shared.toggle(game)
+                            model.sports.startScoreWatch()
+                        } label: {
+                            Label(following ? "Following" : "Follow",
+                                  systemImage: following ? "checkmark.circle.fill" : "platter.filled.bottom.iphone")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .accessibilityLabel(following ? "Stop following on Lock Screen" : "Follow on Lock Screen")
+                    }
+                }
             }
         }
         .presentationDetents([.medium, .large])
